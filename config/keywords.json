@@ -1,0 +1,17 @@
+{
+  "_comment": "兴趣线配置，口径同步 54 Reading/信息源阅读/sources.md（2026-04-15 六领域共识，无负向词）。只做标记不做过滤。",
+  "lines": [
+    {"name": "agent工程", "terms": ["agent", "agentic", "multi-agent", "mcp", "workflow", "orchestrat"]},
+    {"name": "记忆与上下文", "terms": ["memory", "context engineering", "long context", "rag", "retrieval"]},
+    {"name": "深度研究", "terms": ["deep research", "autonomous research", "research agent"]},
+    {"name": "评测", "terms": ["benchmark", "evaluation", "llm-as-judge", "eval"]},
+    {"name": "语音", "terms": ["tts", "speech", "voice", "audio generation"]},
+    {"name": "视频生成", "terms": ["video generation", "video editing", "digital human", "text-to-video", "remotion"]},
+    {"name": "图像生成", "terms": ["image generation", "text-to-image", "diffusion"]},
+    {"name": "用户画像与推荐", "terms": ["user modeling", "personalization", "recommendation", "user profile"]},
+    {"name": "金融", "terms": ["financial", "trading", "finance", "stock", "market"]},
+    {"name": "创业与产品", "terms": ["startup", "saas", "product hunt", "monetization", "pricing"]},
+    {"name": "内容创作", "terms": ["content creation", "creator", "newsletter", "social media"]},
+    {"name": "自动化", "terms": ["automation", "automated", "pipeline", "scraping", "crawler"]}
+  ]
+}

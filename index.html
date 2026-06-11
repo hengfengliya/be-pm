@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>be pm — AI Product Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --void: #05070c;
+  --panel: rgba(16, 22, 36, .72);
+  --line: rgba(94, 234, 212, .14);
+  --line-dim: rgba(120, 140, 180, .12);
+  --ink: #e8eef8;
+  --dim: #6e7c95;
+  --signal: #2ee6c8;
+  --signal-soft: rgba(46, 230, 200, .12);
+  --pulse: #ffb454;
+  --pulse-soft: rgba(255, 180, 84, .12);
+  --danger: #ff5d7a;
+  --display: "Syne", "PingFang SC", sans-serif;
+  --mono: "JetBrains Mono", "PingFang SC", monospace;
+  --body: "PingFang SC", "Helvetica Neue", sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scrollbar-color: #233048 var(--void); }
+body { background: var(--void); color: var(--ink); font-family: var(--body); min-height: 100vh; overflow-x: hidden; }
+
+/* ============ 氛围层 ============ */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    linear-gradient(rgba(94,234,212,.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(94,234,212,.035) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 90% 60% at 50% 0%, #000 30%, transparent 75%);
+  -webkit-mask-image: radial-gradient(ellipse 90% 60% at 50% 0%, #000 30%, transparent 75%);
+}
+.aurora { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.aurora i { position: absolute; border-radius: 50%; filter: blur(90px); opacity: .5; }
+.aurora i:nth-child(1) { width: 900px; height: 540px; top: -260px; left: -140px;
+  background: radial-gradient(circle, rgba(46,230,200,.2), transparent 65%);
+  animation: drift1 26s ease-in-out infinite alternate; }
+.aurora i:nth-child(2) { width: 700px; height: 480px; top: -200px; right: -160px;
+  background: radial-gradient(circle, rgba(64,120,255,.17), transparent 65%);
+  animation: drift2 32s ease-in-out infinite alternate; }
+.aurora i:nth-child(3) { width: 460px; height: 380px; top: 32vh; left: 60vw;
+  background: radial-gradient(circle, rgba(255,180,84,.06), transparent 65%);
+  animation: drift1 38s ease-in-out infinite alternate-reverse; }
+@keyframes drift1 { to { transform: translate(70px, 50px) scale(1.12); } }
+@keyframes drift2 { to { transform: translate(-60px, 40px) scale(.94); } }
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: 60; pointer-events: none; opacity: .35;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .04 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.wrap { position: relative; z-index: 1; max-width: 1480px; margin: 0 auto; padding: 36px 36px 120px; }
+@media (max-width: 720px) { .wrap { padding: 28px 18px 100px; } }
+
+/* ============ 头部 ============ */
+.topline { display: flex; align-items: center; gap: 10px; font-family: var(--mono);
+  font-size: 11px; letter-spacing: .22em; color: var(--dim); text-transform: uppercase; }
+.topline .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--signal);
+  box-shadow: 0 0 12px var(--signal); animation: blink 2.2s ease-in-out infinite; }
+@keyframes blink { 50% { opacity: .25; box-shadow: none; } }
+.brand { display: flex; align-items: flex-end; gap: 22px; margin-top: 14px; flex-wrap: wrap; }
+h1 {
+  font-family: var(--display); font-weight: 800; font-size: clamp(48px, 6.4vw, 84px);
+  line-height: .9; letter-spacing: -.03em;
+  background: linear-gradient(105deg, #f2f7ff 30%, var(--signal) 78%, #4fa3ff 105%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 28px rgba(46,230,200,.18));
+}
+h1 em { font-style: normal; }
+.brand .tag { font-family: var(--mono); font-size: 12px; color: var(--dim); line-height: 1.7;
+  border-left: 2px solid var(--signal); padding-left: 12px; margin-bottom: 8px; }
+.brand .tag b { color: var(--signal); font-weight: 500; }
+.brand .stats { margin-left: auto; display: flex; gap: 22px; align-items: flex-end;
+  font-family: var(--mono); font-size: 11px; color: var(--dim); letter-spacing: .08em; margin-bottom: 6px; }
+.brand .stats .s { text-align: right; }
+.brand .stats .s b { display: block; color: var(--ink); font-weight: 700; font-size: 22px; line-height: 1.2; }
+.brand .stats .s.hit b { color: var(--signal); text-shadow: 0 0 16px rgba(46,230,200,.5); }
+.radar { width: 76px; height: 76px; flex: none; margin-bottom: 2px; }
+.radar svg { width: 100%; height: 100%; }
+.radar .sweep { transform-origin: 50% 50%; animation: sweep 4s linear infinite; }
+@keyframes sweep { to { transform: rotate(360deg); } }
+
+/* ============ 控制排（sticky） ============ */
+.controls { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: 12px;
+  margin: 26px -8px 18px; padding: 10px 8px; flex-wrap: wrap;
+  background: linear-gradient(180deg, rgba(5,7,12,.92), rgba(5,7,12,.78)); backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line-dim); }
+.tabs { display: flex; gap: 6px; padding: 5px; border: 1px solid var(--line-dim);
+  border-radius: 12px; background: rgba(10,14,24,.6); }
+.tab { font-family: var(--mono); font-size: 12.5px; letter-spacing: .04em; color: var(--dim);
+  background: transparent; border: 0; padding: 9px 16px; border-radius: 8px; cursor: pointer;
+  transition: all .22s cubic-bezier(.2,.7,.3,1); }
+.tab:hover { color: var(--ink); }
+.tab.active { color: #06241f; background: linear-gradient(120deg, var(--signal), #5be0ff);
+  font-weight: 700; box-shadow: 0 0 22px rgba(46,230,200,.35), inset 0 1px 0 rgba(255,255,255,.4); }
+.tab .n { font-size: 10px; opacity: .75; margin-left: 5px; }
+.spacer { flex: 1; }
+.switch { display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none;
+  font-family: var(--mono); font-size: 11px; color: var(--dim); letter-spacing: .06em; }
+.switch input { display: none; }
+.switch .rail { width: 38px; height: 20px; border-radius: 20px; border: 1px solid var(--line-dim);
+  background: rgba(10,14,24,.8); position: relative; transition: all .25s; flex: none; }
+.switch .rail::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px;
+  border-radius: 50%; background: var(--dim); transition: all .25s cubic-bezier(.2,.7,.3,1.4); }
+.switch input:checked + .rail { border-color: var(--signal); background: var(--signal-soft);
+  box-shadow: 0 0 14px rgba(46,230,200,.25); }
+.switch input:checked + .rail::after { left: 20px; background: var(--signal); box-shadow: 0 0 8px var(--signal); }
+.btn-config { font-family: var(--mono); font-size: 11.5px; letter-spacing: .1em; cursor: pointer;
+  color: var(--pulse); background: var(--pulse-soft); border: 1px solid rgba(255,180,84,.35);
+  border-radius: 9px; padding: 9px 16px; transition: all .22s; }
+.btn-config:hover { box-shadow: 0 0 18px rgba(255,180,84,.3); transform: translateY(-1px); }
+
+/* ============ 卡片网格（列数用户可选） ============ */
+#list { display: grid; gap: 12px; }
+#list[data-cols="1"] { grid-template-columns: 1fr; }
+#list[data-cols="2"] { grid-template-columns: repeat(2, 1fr); }
+#list[data-cols="3"] { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 980px) { #list[data-cols="2"], #list[data-cols="3"] { grid-template-columns: 1fr; } }
+.cols { display: flex; gap: 4px; padding: 4px; border: 1px solid var(--line-dim);
+  border-radius: 9px; background: rgba(10,14,24,.6); }
+.cols button { font-family: var(--mono); font-size: 11px; color: var(--dim); background: transparent;
+  border: 0; border-radius: 6px; width: 30px; height: 26px; cursor: pointer; transition: all .2s; }
+.cols button:hover { color: var(--ink); }
+.cols button.on { color: var(--signal); background: var(--signal-soft); box-shadow: 0 0 10px rgba(46,230,200,.2); }
+.card {
+  background: var(--panel); border: 1px solid var(--line-dim); border-radius: 14px;
+  padding: 15px 17px 14px; backdrop-filter: blur(12px);
+  position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 9px;
+  transition: transform .22s cubic-bezier(.2,.7,.3,1), border-color .22s, box-shadow .22s;
+  opacity: 0; transform: translateY(14px); animation: rise .5s cubic-bezier(.2,.7,.3,1) forwards;
+}
+@keyframes rise { to { opacity: 1; transform: none; } }
+.card:hover { transform: translateY(-2px); border-color: rgba(46,230,200,.35);
+  box-shadow: 0 8px 32px rgba(0,0,0,.45), 0 0 0 1px rgba(46,230,200,.12); }
+.card.rec { border-color: var(--line); }
+.card.rec::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+  background: linear-gradient(180deg, var(--signal), #4fa3ff); box-shadow: 2px 0 14px rgba(46,230,200,.4); }
+.chead { display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 11px; }
+.score { font-weight: 700; color: var(--pulse); font-variant-numeric: tabular-nums; }
+.card.rec .score { color: var(--signal); }
+.csite { color: var(--signal); background: var(--signal-soft); border: 1px solid rgba(46,230,200,.2);
+  border-radius: 4px; padding: 1px 7px; font-size: 10px; }
+.cdate { color: var(--dim); opacity: .8; font-size: 10px; letter-spacing: .06em; }
+.cmatch { margin-left: auto; font-size: 9px; letter-spacing: .25em; color: var(--signal); opacity: .85; }
+.title { font-size: 14.5px; font-weight: 600; line-height: 1.5; }
+.title a { color: var(--ink); text-decoration: none; transition: color .18s; }
+.title a:hover { color: var(--signal); }
+.torig { display: block; font-family: var(--mono); font-size: 10.5px; font-weight: 400;
+  color: var(--dim); opacity: .75; margin-top: 3px; line-height: 1.5; }
+.summary { color: var(--dim); font-size: 12.5px; line-height: 1.7;
+  display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.card.expanded .summary { -webkit-line-clamp: unset; }
+.more { align-self: flex-start; font-family: var(--mono); font-size: 10px; letter-spacing: .1em;
+  color: var(--dim); background: transparent; border: 1px solid var(--line-dim); border-radius: 5px;
+  padding: 3px 9px; cursor: pointer; transition: all .2s; }
+.more:hover { color: var(--signal); border-color: rgba(46,230,200,.35); }
+.hits { display: flex; gap: 6px; flex-wrap: wrap; }
+.hit { font-family: var(--mono); font-size: 10px; letter-spacing: .05em; color: var(--signal);
+  background: var(--signal-soft); border: 1px solid rgba(46,230,200,.25); border-radius: 5px; padding: 2px 8px; }
+.empty { grid-column: 1 / -1; color: var(--dim); padding: 70px 0; text-align: center;
+  font-family: var(--mono); font-size: 13px; }
+
+/* ============ 配置抽屉 ============ */
+.drawer-mask { position: fixed; inset: 0; z-index: 80; background: rgba(3,5,9,.6);
+  backdrop-filter: blur(4px); opacity: 0; pointer-events: none; transition: opacity .3s; }
+.drawer-mask.open { opacity: 1; pointer-events: auto; }
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; z-index: 90; width: min(460px, 94vw);
+  background: linear-gradient(200deg, #0c1220, #070a12); border-left: 1px solid var(--line);
+  box-shadow: -30px 0 80px rgba(0,0,0,.6); padding: 28px 24px 100px; overflow-y: auto;
+  transform: translateX(105%); transition: transform .38s cubic-bezier(.2,.8,.25,1); }
+.drawer.open { transform: none; }
+.drawer h2 { font-family: var(--display); font-weight: 700; font-size: 22px; }
+.drawer h2 span { color: var(--signal); }
+.drawer .sub { font-family: var(--mono); font-size: 11px; color: var(--dim); line-height: 1.8; margin: 10px 0 20px; }
+.kline { border: 1px solid var(--line-dim); border-radius: 10px; padding: 12px; margin-bottom: 10px;
+  background: rgba(13,18,30,.6); }
+.kline .khead { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+.kline input[type=text] { font-family: var(--mono); font-size: 12px; color: var(--ink);
+  background: rgba(5,8,14,.8); border: 1px solid var(--line-dim); border-radius: 7px;
+  padding: 8px 10px; width: 100%; outline: none; transition: border-color .2s; }
+.kline input[type=text]:focus { border-color: var(--signal); box-shadow: 0 0 0 2px rgba(46,230,200,.12); }
+.kline .kname { max-width: 160px; font-weight: 700; }
+.kline .kdel { flex: none; cursor: pointer; color: var(--danger); background: transparent;
+  border: 1px solid rgba(255,93,122,.3); border-radius: 7px; width: 30px; height: 30px;
+  font-size: 14px; line-height: 1; transition: all .2s; }
+.kline .kdel:hover { background: rgba(255,93,122,.12); }
+.drawer-actions { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+.dbtn { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; cursor: pointer;
+  border-radius: 9px; padding: 11px 18px; transition: all .2s; border: 1px solid transparent; }
+.dbtn.primary { color: #06241f; font-weight: 700;
+  background: linear-gradient(120deg, var(--signal), #5be0ff); box-shadow: 0 0 20px rgba(46,230,200,.3); }
+.dbtn.primary:hover { transform: translateY(-1px); box-shadow: 0 0 30px rgba(46,230,200,.45); }
+.dbtn.ghost { color: var(--dim); background: transparent; border-color: var(--line-dim); }
+.dbtn.ghost:hover { color: var(--ink); border-color: var(--dim); }
+.drawer .note { font-family: var(--mono); font-size: 10.5px; color: var(--dim); line-height: 1.8;
+  margin-top: 18px; padding: 12px; border: 1px dashed var(--line-dim); border-radius: 9px; }
+.drawer .note b { color: var(--pulse); font-weight: 500; }
+footer { margin-top: 50px; font-family: var(--mono); font-size: 10.5px; color: #3d4860;
+  letter-spacing: .12em; text-align: center; }
+</style>
+</head>
+<body>
+<div class="aurora"><i></i><i></i><i></i></div>
+
+<div class="wrap">
+  <div class="topline"><span class="dot"></span> INTEL FEED · <span id="ts">SYNCING…</span></div>
+
+  <div class="brand">
+    <h1>be&nbsp;<em>pm</em></h1>
+    <div class="tag">
+      AI-native product intelligence<br>
+      <b>papers · code · products · china</b> — matched to your context
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="radar">
+      <svg viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="46" fill="none" stroke="rgba(46,230,200,.18)" stroke-width="1"/>
+        <circle cx="50" cy="50" r="30" fill="none" stroke="rgba(46,230,200,.14)" stroke-width="1"/>
+        <circle cx="50" cy="50" r="14" fill="none" stroke="rgba(46,230,200,.12)" stroke-width="1"/>
+        <line x1="4" y1="50" x2="96" y2="50" stroke="rgba(46,230,200,.1)" stroke-width="1"/>
+        <line x1="50" y1="4" x2="50" y2="96" stroke="rgba(46,230,200,.1)" stroke-width="1"/>
+        <g class="sweep">
+          <path d="M50 50 L50 4 A46 46 0 0 1 78 13 Z" fill="rgba(46,230,200,.25)"/>
+          <line x1="50" y1="50" x2="50" y2="4" stroke="#2ee6c8" stroke-width="1.5"/>
+        </g>
+        <circle cx="67" cy="34" r="2.5" fill="#2ee6c8"><animate attributeName="opacity" values="1;.1;1" dur="3s" repeatCount="indefinite"/></circle>
+        <circle cx="36" cy="62" r="2" fill="#ffb454"><animate attributeName="opacity" values=".2;1;.2" dur="4s" repeatCount="indefinite"/></circle>
+      </svg>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="tabs" id="tabs"></div>
+    <div class="spacer"></div>
+    <div class="cols" id="cols" title="列数">
+      <button data-c="1">▤</button><button data-c="2">▥</button><button data-c="3" class="on">▦</button>
+    </div>
+    <label class="switch"><input type="checkbox" id="zhMode" checked><span class="rail"></span>中文译文</label>
+    <label class="switch"><input type="checkbox" id="onlyHits"><span class="rail"></span>ONLY MATCHED</label>
+    <button class="btn-config" id="btnConfig">⚙ INTERESTS</button>
+  </div>
+
+  <div id="list"></div>
+  <footer>BE PM · PERSONAL PRODUCT LINE · SNAPSHOT-DRIVEN · NO FILTERING, ONLY MARKING</footer>
+</div>
+
+<div class="drawer-mask" id="mask"></div>
+<aside class="drawer" id="drawer">
+  <h2>Interest <span>Engine</span></h2>
+  <p class="sub">命中规则：条目「标题 + 摘要」转小写后，包含任一关键词（substring）即命中该兴趣线。<br>改完点 APPLY 立即生效（存浏览器 localStorage，实时重算，无需重抓）。</p>
+  <div id="klines"></div>
+  <div class="drawer-actions">
+    <button class="dbtn ghost" id="btnAdd">+ ADD LINE</button>
+    <button class="dbtn primary" id="btnApply">APPLY ✓</button>
+    <button class="dbtn ghost" id="btnReset">RESET TO FILE</button>
+    <button class="dbtn ghost" id="btnExport">EXPORT JSON</button>
+  </div>
+  <p class="note"><b>同步提示</b>：浏览器配置只影响本页面的实时命中。要让抓取脚本（fetch_all.py）和云端日更用同一套兴趣线，EXPORT 后用下载的文件替换 <b>config/keywords.json</b>。</p>
+</aside>
+
+<script>
+const SOURCES = [
+  { key: "hf_papers",   label: "PAPERS",   scoreLabel: "▲" },
+  { key: "gh_trending", label: "CODE",     scoreLabel: "★" },
+  { key: "producthunt", label: "PRODUCTS", scoreLabel: "◆" },
+  { key: "cn_news",     label: "CHINA",    scoreLabel: "" },
+];
+const LS_KEY = "bepm.keywords", LS_ZH = "bepm.zh";
+let data = null, defaults = null, lines = [], active = "hf_papers";
+
+const esc = s => { const d = document.createElement("div"); d.textContent = s || ""; return d.innerHTML; };
+const hitsFor = it => {
+  const text = ((it.title || "") + " " + (it.summary || "")).toLowerCase();
+  return lines.filter(l => l.terms.some(t => t && text.includes(t.toLowerCase()))).map(l => l.name);
+};
+// cn_news 标题形如 "[站名] 标题" → 拆成站点 chip
+const splitSite = t => { const m = /^\[([^\]]+)\]\s*(.*)$/.exec(t || ""); return m ? [m[1], m[2]] : [null, t]; };
+
+function renderStats() {
+  let total = 0, hit = 0;
+  for (const s of SOURCES) for (const it of (data.sources[s.key] || [])) { total++; if (hitsFor(it).length) hit++; }
+  document.getElementById("stats").innerHTML =
+    `<span class="s"><b>${total}</b>SIGNALS</span>` +
+    `<span class="s hit"><b>${hit}</b>MATCHED</span>` +
+    `<span class="s"><b>${lines.length}</b>LINES</span>`;
+}
+
+function renderTabs() {
+  document.getElementById("tabs").innerHTML = SOURCES.map(s =>
+    `<button class="tab${s.key===active?" active":""}" data-k="${s.key}">${s.label}<span class="n">${(data.sources[s.key]||[]).length}</span></button>`).join("");
+  document.querySelectorAll(".tab").forEach(b => b.onclick = () => { active = b.dataset.k; renderTabs(); render(); });
+}
+
+function render() {
+  const src = SOURCES.find(s => s.key === active);
+  const only = document.getElementById("onlyHits").checked;
+  const zh = document.getElementById("zhMode").checked;
+  let items = (data.sources[active] || []).map(it => ({ ...it, hits: hitsFor(it) }));
+  if (only) items = items.filter(i => i.hits.length);
+  const list = document.getElementById("list");
+  if (!items.length) {
+    const err = data.errors && data.errors[active];
+    list.innerHTML = `<div class="empty">${err ? "FETCH FAILED · " + esc(err) : "NO SIGNALS"}</div>`;
+    return;
+  }
+  list.innerHTML = items.map((i, idx) => {
+    const [site, bareTitle] = splitSite(i.title);
+    const useZh = zh && i.title_zh;
+    const title = useZh ? i.title_zh : bareTitle;
+    const summary = (zh && i.summary_zh) ? i.summary_zh : i.summary;
+    return `
+    <div class="card${i.hits.length ? " rec" : ""}" style="animation-delay:${Math.min(idx*30, 600)}ms">
+      <div class="chead">
+        ${i.score != null ? `<span class="score">${src.scoreLabel} ${i.score}</span>` : ""}
+        ${site ? `<span class="csite">${esc(site)}</span>` : ""}
+        ${i.published_at ? `<span class="cdate">${esc(i.published_at)}</span>` : ""}
+        ${i.hits.length ? `<span class="cmatch">MATCH</span>` : ""}
+      </div>
+      <div class="title">
+        <a href="${esc(i.url)}" target="_blank" rel="noopener">${esc(title)}</a>
+        ${useZh ? `<span class="torig">${esc(bareTitle)}</span>` : ""}
+      </div>
+      ${summary ? `<div class="summary">${esc(summary)}</div>` : ""}
+      ${summary && summary.length > 170 ? `<button class="more">MORE +</button>` : ""}
+      ${i.hits.length ? `<div class="hits">${i.hits.map(h => `<span class="hit">${esc(h)}</span>`).join("")}</div>` : ""}
+    </div>`;
+  }).join("");
+  list.querySelectorAll(".more").forEach(b => b.onclick = () => {
+    const card = b.closest(".card");
+    card.classList.toggle("expanded");
+    b.textContent = card.classList.contains("expanded") ? "LESS −" : "MORE +";
+  });
+}
+
+/* ---------- 列数切换 ---------- */
+const LS_COLS = "bepm.cols";
+function setCols(n) {
+  document.getElementById("list").dataset.cols = n;
+  localStorage.setItem(LS_COLS, n);
+  document.querySelectorAll(".cols button").forEach(b => b.classList.toggle("on", b.dataset.c === String(n)));
+}
+document.querySelectorAll(".cols button").forEach(b => b.onclick = () => setCols(b.dataset.c));
+setCols(localStorage.getItem(LS_COLS) || 3);
+
+/* ---------- 配置抽屉 ---------- */
+const drawer = document.getElementById("drawer"), mask = document.getElementById("mask");
+function openDrawer() { renderKlines(); drawer.classList.add("open"); mask.classList.add("open"); }
+function closeDrawer() { drawer.classList.remove("open"); mask.classList.remove("open"); }
+function renderKlines() {
+  document.getElementById("klines").innerHTML = lines.map((l, i) => `
+    <div class="kline" data-i="${i}">
+      <div class="khead">
+        <input type="text" class="kname" value="${esc(l.name)}" placeholder="兴趣线名">
+        <button class="kdel" title="删除">✕</button>
+      </div>
+      <input type="text" class="kterms" value="${esc(l.terms.join(", "))}" placeholder="关键词，逗号分隔">
+    </div>`).join("");
+  document.querySelectorAll(".kdel").forEach(b =>
+    b.onclick = e => { lines.splice(+e.target.closest(".kline").dataset.i, 1); renderKlines(); });
+}
+function collectKlines() {
+  lines = [...document.querySelectorAll(".kline")].map(k => ({
+    name: k.querySelector(".kname").value.trim() || "未命名",
+    terms: k.querySelector(".kterms").value.split(/[,，]/).map(t => t.trim()).filter(Boolean),
+  })).filter(l => l.terms.length);
+}
+document.getElementById("btnConfig").onclick = openDrawer;
+mask.onclick = closeDrawer;
+document.getElementById("btnAdd").onclick = () => { collectKlines(); lines.push({ name: "", terms: [] }); renderKlines(); };
+document.getElementById("btnApply").onclick = () => {
+  collectKlines(); localStorage.setItem(LS_KEY, JSON.stringify(lines));
+  renderStats(); render(); closeDrawer();
+};
+document.getElementById("btnReset").onclick = () => {
+  lines = JSON.parse(JSON.stringify(defaults)); localStorage.removeItem(LS_KEY); renderKlines();
+};
+document.getElementById("btnExport").onclick = () => {
+  collectKlines();
+  const payload = { _comment: "be pm 兴趣线配置（EXPORT 自前端）。替换 config/keywords.json 即同步给抓取脚本。", lines };
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
+  a.download = "keywords.json"; a.click();
+};
+
+/* ---------- 启动 ---------- */
+Promise.all([
+  fetch("public/data/latest.json").then(r => r.json()),
+  fetch("config/keywords.json").then(r => r.json()),
+  fetch("public/data/translations.json").then(r => r.ok ? r.json() : {}).catch(() => ({})),
+]).then(([d, kw, tr]) => {
+  data = d; defaults = kw.lines;
+  for (const key of Object.keys(data.sources))           // 翻译缓存按 url 对齐回填
+    for (const it of data.sources[key])
+      if (tr[it.url]) Object.assign(it, tr[it.url]);
+  const saved = localStorage.getItem(LS_KEY);
+  lines = saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(defaults));
+  document.getElementById("zhMode").checked = localStorage.getItem(LS_ZH) !== "off";
+  document.getElementById("ts").textContent = d.generated_at;
+  renderStats(); renderTabs(); render();
+  document.getElementById("onlyHits").onchange = render;
+  document.getElementById("zhMode").onchange = e => {
+    localStorage.setItem(LS_ZH, e.target.checked ? "on" : "off"); render();
+  };
+}).catch(e => {
+  document.getElementById("ts").textContent = "LOAD FAILED";
+  document.getElementById("list").innerHTML =
+    `<div class="empty">latest.json / keywords.json 加载失败（需在项目根目录 python3 -m http.server 起服务）<br>${esc(String(e))}</div>`;
+});
+</script>
+</body>
+</html>
