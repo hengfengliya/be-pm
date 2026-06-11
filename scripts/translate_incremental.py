@@ -26,6 +26,8 @@ BATCH = 15
 KEY = os.environ.get("SUBAPI_KEY", "")
 BASE = os.environ.get("SUBAPI_BASE", "https://subapi.froge-ai.com").rstrip("/")
 MODEL = os.environ.get("SUBAPI_MODEL", "gpt-5.5")
+# CF 会 403 掉 Python-urllib 默认 UA（实测），必须带正常 UA
+UA = "Mozilla/5.0 (compatible; bepm-ci/1.0)"
 
 PROMPT = """你是科技媒体译者。把下面 JSON 数组里每条的 title 和 summary 翻成简体中文。
 要求：标题简洁有力（≤40 字）；摘要忠实原文、保留所有数字/百分比/基准名；专有名词
@@ -44,7 +46,8 @@ def chat(prompt):
     }).encode()
     req = urllib.request.Request(
         f"{BASE}/v1/chat/completions", data=body,
-        headers={"Authorization": f"Bearer {KEY}", "Content-Type": "application/json"})
+        headers={"Authorization": f"Bearer {KEY}", "Content-Type": "application/json",
+                 "User-Agent": UA})
     with urllib.request.urlopen(req, timeout=300) as r:
         resp = json.load(r)
     return resp["choices"][0]["message"]["content"]
@@ -64,7 +67,8 @@ def main():
 
     latest = json.loads((DATA / "latest.json").read_text(encoding="utf-8"))
     try:
-        with urllib.request.urlopen(R2_TRANSLATIONS_URL + "?t=ci", timeout=30) as r:
+        req = urllib.request.Request(R2_TRANSLATIONS_URL + "?t=ci", headers={"User-Agent": UA})
+        with urllib.request.urlopen(req, timeout=30) as r:
             translations = json.load(r)
         print(f"R2 现有翻译 {len(translations)} 条", file=sys.stderr)
     except Exception as e:
