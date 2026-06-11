@@ -387,11 +387,18 @@ document.getElementById("btnExport").onclick = () => {
   a.download = "keywords.json"; a.click();
 };
 
-/* ---------- 启动 ---------- */
+/* ---------- 启动 ----------
+   数据真源在 R2（GitHub Actions 每日刷新），带小时级 cache-buster；
+   R2 失败时回退本地 public/data/（开发模式）。keywords.json 始终同源。 */
+const DATA_BASE = "https://znzmoimg.froge-ai.com/bepm-data";
+const bust = "?t=" + new Date().toISOString().slice(0, 13);
+const fetchData = name =>
+  fetch(`${DATA_BASE}/${name}${bust}`).then(r => { if (!r.ok) throw 0; return r.json(); })
+    .catch(() => fetch(`public/data/${name}`).then(r => r.ok ? r.json() : Promise.reject(new Error(name + " unavailable"))));
 Promise.all([
-  fetch("public/data/latest.json").then(r => r.json()),
+  fetchData("latest.json"),
   fetch("config/keywords.json").then(r => r.json()),
-  fetch("public/data/translations.json").then(r => r.ok ? r.json() : {}).catch(() => ({})),
+  fetchData("translations.json").catch(() => ({})),
 ]).then(([d, kw, tr]) => {
   data = d; defaults = kw.lines;
   for (const key of Object.keys(data.sources))           // 翻译缓存按 url 对齐回填
