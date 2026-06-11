@@ -110,11 +110,11 @@ The frontend overlays it onto the snapshot at load time. Generate entries with a
 
 ## Deployment
 
-The site is fully static — deploy `index.html` + `config/` + `public/` to any static host (GitHub Pages, Cloudflare Pages, nginx, …). Refresh data by re-running `scripts/fetch_all.py` on any schedule (cron, CI, or a cloud agent) and re-publishing the two JSON files.
+The site is fully static — deploy `index.html` + `config/` + `public/` to any static host (GitHub Pages, Cloudflare Pages, nginx, …). Data refresh runs in GitHub Actions (`.github/workflows/daily-refresh.yml`): fetch all sources, translate new items via an OpenAI-compatible API (`SUBAPI_KEY` secret), and publish JSON to object storage (R2). The frontend reads data from the storage URL with an hourly cache-buster and falls back to local `public/data/` for development.
 
 ## Roadmap
 
-- [ ] Scheduled daily refresh (fetch + incremental translation)
+- [x] Scheduled daily refresh: GitHub Actions cron (06:00 CST) — fetch, incremental translation, publish to R2
 - [ ] Product Hunt GraphQL API for vote counts
 - [ ] Click-through tracking to validate source quality (sources below threshold get demoted)
 - [ ] Read-state and weekly review view
