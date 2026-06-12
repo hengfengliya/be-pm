@@ -125,6 +125,10 @@ The site is fully static — deploy `index.html` + `config/` + `public/` to any 
 
 设计原则：**只标记、不过滤**——所有抓到的条目全量展示，命中兴趣线的高亮并注明命中原因，跨界灵感不会被算法吃掉。兴趣画像是一份你自己掌控的关键词配置（页面内 ⚙ INTERESTS 可视化编辑，或直接改 `config/keywords.json`）。内置翻译层（译/原文一键切换），抓取脚本零依赖（Python 标准库），前端零构建（单 HTML 文件）。
 
+## Community
+
+This project is shared and discussed on [LINUX DO](https://linux.do) — an open, friendly developer community we're glad to be part of. 本项目在 [LINUX DO](https://linux.do) 社区分享与讨论，感谢佬友们的反馈。
+
 ## License
 
 [MIT](LICENSE)
