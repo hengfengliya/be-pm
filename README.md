@@ -2,7 +2,9 @@
 
 > **AI-native product intelligence.** A daily multi-source radar for product people — papers, code, products, and China tech news, matched against your personal interest profile.
 
-**Live demo:** [bepm.froge-ai.com](https://bepm.froge-ai.com) · **License:** MIT
+**Live demo:** [bepm.froge-ai.com](https://bepm.froge-ai.com) · **License:** MIT · **Community:** [LINUX DO](https://linux.do)
+
+> 本项目在 [LINUX DO](https://linux.do) 社区首发分享，认可并感谢这个开放友好的开发者社区。
 
 ---
 
